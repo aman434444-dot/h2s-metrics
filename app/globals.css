@@ -413,7 +413,8 @@ button, .cal-day, .cal-btn, .gsel-opt { touch-action: manipulation; }
   .glass-input, .gsel-btn, .date-btn span { font-size: 16px; }
   .toolbar .gsel-btn, .foot .gsel-btn { font-size: 15px; }
 
-  .page { height: auto; min-height: 100dvh; padding: .75rem .6rem 1.25rem; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .page { height: auto; min-height: 100dvh; padding: .75rem .6rem 1.25rem; max-width: 100%; }
   .mt-root, .card { flex: none; }
   .card { border-radius: 1rem; }
 
@@ -433,10 +434,17 @@ button, .cal-day, .cal-btn, .gsel-opt { touch-action: manipulation; }
   .search { order: 3; width: 100%; flex: 1 1 100%; }
   .toolbar-left > .btn { order: 4; }              /* Reset */
 
-  /* date strip */
-  .date-strip { flex-direction: column; align-items: stretch; gap: .5rem; padding: .6rem .7rem; }
-  .ds-item { justify-content: space-between; }
-  .ds-item .date-btn { width: auto; flex: 1 1 auto; max-width: 15.5rem; }
+  /* date strip: label on top, full-width box below (nothing can clip) */
+  .date-strip { flex-direction: column; align-items: stretch; gap: .7rem; padding: .7rem; }
+  .ds-item { flex-direction: column; align-items: stretch; gap: .3rem; width: 100%; min-width: 0; }
+  .ds-item .cap { white-space: normal; }
+  .ds-item .date-btn { width: 100%; max-width: none; min-width: 0; }
+  .date-btn span { white-space: normal; overflow-wrap: anywhere; }
+
+  /* keep every box inside the card */
+  .toolbar, .date-strip, .foot { max-width: 100%; }
+  .toolbar > *, .date-strip > *, .foot > * { min-width: 0; }
+  .glass-input { max-width: 100%; }
 
   /* table -> cards */
   .table-wrap { overflow: visible; }
@@ -501,5 +509,6 @@ button, .cal-day, .cal-btn, .gsel-opt { touch-action: manipulation; }
 
 /* ---------- very small phones ---------- */
 @media (max-width: 380px) {
-  .grid tbody tr { grid-template-columns: 1fr; padding-right: 2.6rem; }
+  .grid tbody td[data-col="previous"],
+  .grid tbody td[data-col="current"] { grid-column: 1 / -1; }
 }
