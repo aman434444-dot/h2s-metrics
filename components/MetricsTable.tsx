@@ -210,7 +210,7 @@ function DataGrid({
                   />
                 </td>
                 {cols.map((c) => (
-                  <td key={c.key} className={cellClass(c.key)}>
+                  <td key={c.key} className={cellClass(c.key)} data-col={c.key} data-label={c.label}>
                     {renderCell(c.key, r)}
                   </td>
                 ))}

@@ -390,3 +390,116 @@ button { font: inherit; color: inherit; }
 .mrow:hover { background: rgba(255,255,255,.07); }
 .mrow.on { color: var(--text); }
 .mrow-no { width: 1.4rem; text-align: right; font-family: var(--font-mono), ui-monospace, monospace; font-size: .75rem; opacity: .6; }
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+
+/* touch: no 300ms delay / double-tap zoom on buttons and calendar */
+button, .cal-day, .cal-btn, .gsel-opt { touch-action: manipulation; }
+
+/* ---------- tablet & below ---------- */
+@media (max-width: 900px) {
+  .page { padding: .9rem 1rem; }
+  .head { align-items: stretch; }
+  .title { font-size: 1.3rem; }
+  .search { width: 260px; }
+  .ds-item .date-btn { width: 14rem; }
+}
+
+/* ---------- phone: page scrolls normally, table becomes cards ---------- */
+@media (max-width: 720px) {
+  /* inputs at 16px so iOS Safari doesn't zoom in on focus */
+  .glass-input, .gsel-btn, .date-btn span { font-size: 16px; }
+  .toolbar .gsel-btn, .foot .gsel-btn { font-size: 15px; }
+
+  .page { height: auto; min-height: 100dvh; padding: .75rem .6rem 1.25rem; }
+  .mt-root, .card { flex: none; }
+  .card { border-radius: 1rem; }
+
+  /* header */
+  .head { gap: .7rem; margin-bottom: .7rem; }
+  .title { font-size: 1.15rem; line-height: 1.25; }
+  .proj { width: 100%; flex-wrap: nowrap; }
+  .proj .cap { display: none; }
+  .proj-select { flex: 1 1 auto; min-width: 0; }
+  .proj .btn { white-space: nowrap; flex: none; }
+
+  /* toolbar */
+  .toolbar { padding: .6rem .7rem; gap: .5rem; }
+  .toolbar-left { display: contents; }            /* children join the toolbar's own wrap */
+  .tb-select { order: 1; flex: 1 1 auto; min-width: 0; }
+  .toolbar-right { order: 2; }                    /* columns button sits next to the channel filter */
+  .search { order: 3; width: 100%; flex: 1 1 100%; }
+  .toolbar-left > .btn { order: 4; }              /* Reset */
+
+  /* date strip */
+  .date-strip { flex-direction: column; align-items: stretch; gap: .5rem; padding: .6rem .7rem; }
+  .ds-item { justify-content: space-between; }
+  .ds-item .date-btn { width: auto; flex: 1 1 auto; max-width: 15.5rem; }
+
+  /* table -> cards */
+  .table-wrap { overflow: visible; }
+  .grid, .grid tbody { display: block; width: 100%; min-width: 0 !important; }
+  .grid colgroup, .grid thead { display: none; }
+
+  .grid tbody tr {
+    position: relative;
+    display: grid; grid-template-columns: 1fr 1fr; gap: .55rem .8rem;
+    padding: .85rem 2.8rem .9rem .9rem;
+    border-top: 1px solid var(--line);
+  }
+  .grid tbody tr:first-child { border-top: 0; }
+  .grid tbody tr.sel { background: rgba(249,115,22,.08); }
+  .grid tbody tr:hover td, .grid tbody tr.sel td { background: transparent; }
+
+  .grid tbody td,
+  .grid tbody td.edit,
+  .grid tbody td.selcol {
+    display: block; min-width: 0;
+    padding: 0 !important; border: 0 !important;
+  }
+  .grid tbody td.selcol { position: absolute; top: .9rem; right: .9rem; }
+
+  .grid tbody td[data-col]::before {
+    content: attr(data-label);
+    display: block; margin-bottom: .2rem;
+    font-size: .64rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); font-family: var(--font-sans), system-ui, sans-serif;
+  }
+
+  /* full-width fields */
+  .grid tbody td[data-col="metric"],
+  .grid tbody td[data-col="how"],
+  .grid tbody td[data-col="range"],
+  .grid tbody td.empty { grid-column: 1 / -1; }
+  .grid tbody td[data-col="metric"] { font-size: 1rem; }
+  .grid tbody td[data-col="metric"]::before { display: none; }
+
+  /* show full text on cards instead of 2-line clamp */
+  .grid .clamp { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+
+  .grid .glass-input { padding-top: .5rem; padding-bottom: .5rem; }
+
+  /* bigger tap targets for checkbox */
+  .chk { width: 1.3rem; height: 1.3rem; }
+
+  /* footer / pagination */
+  .foot { flex-direction: column; align-items: stretch; gap: .6rem; padding: .7rem; }
+  .foot-right { width: 100%; justify-content: space-between; gap: .5rem; }
+  .foot-nav { margin-left: auto; }
+  .nav-btn { width: 2.4rem; height: 2.4rem; }
+
+  /* popups never wider than the screen */
+  .menu-pop { min-width: 200px; max-width: calc(100vw - 1.5rem); }
+  .cal { width: min(300px, calc(100vw - 16px)); }
+  .cal-tip { display: none; }
+  .cal-day { height: 2.5rem; }
+  .modal-back { padding: .6rem; }
+  .modal { padding: 1.1rem; }
+}
+
+/* ---------- very small phones ---------- */
+@media (max-width: 380px) {
+  .grid tbody tr { grid-template-columns: 1fr; padding-right: 2.6rem; }
+}
