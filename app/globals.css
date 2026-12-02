@@ -512,3 +512,20 @@ button, .cal-day, .cal-btn, .gsel-opt { touch-action: manipulation; }
   .grid tbody td[data-col="previous"],
   .grid tbody td[data-col="current"] { grid-column: 1 / -1; }
 }
+
+/* =====================================================================
+   POPUP FIX: dropdowns / calendar / menus were see-through
+   ===================================================================== */
+
+/* the toolbar (with its dropdowns) must sit above the date strip */
+.toolbar { z-index: 5; }
+
+/* solid backgrounds on phones so nothing shows through */
+@media (max-width: 720px) {
+  .cal, .gsel-list, .menu-pop {
+    background: linear-gradient(135deg, #2a2e4a, #14162a);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .modal { background: linear-gradient(135deg, #2a2e4a, #14162a); }
+  .mgroup-head { background: #181b2c; }
+}
