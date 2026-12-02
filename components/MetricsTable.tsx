@@ -71,17 +71,11 @@ function DataGrid({
   project,
   cols,
   save,
-  selected,
-  onToggle,
-  onToggleAll,
 }: {
   initialRows: Row[];
   project: Project;
   cols: Col[];
   save: SaveFn;
-  selected: Set<number>;
-  onToggle: (id: number) => void;
-  onToggleAll: (ids: number[], checked: boolean) => void;
 }) {
   const [rows, setRows] = useState(initialRows);
   const [prevDate, setPrevDate] = useState(project.previousDate);
@@ -100,14 +94,10 @@ function DataGrid({
     save(`date:${which}`, () => saveDate({ projectId: project.id, which, value }));
   }
 
-  const ids = rows.map((r) => r.id);
-  const checkedCount = ids.filter((id) => selected.has(id)).length;
-  const allChecked = ids.length > 0 && checkedCount === ids.length;
-
   // Columns share the width in proportion (no fixed px) so the table always fits the card.
   const totalWeight = cols.reduce((s, c) => s + (WEIGHT[c.key] ?? 12), 0);
-  const pct = (k: ColKey) => `${(((WEIGHT[k] ?? 12) / totalWeight) * 94).toFixed(2)}%`;
-  const minWidth = Math.max(640, 44 + cols.length * 140);
+  const pct = (k: ColKey) => `${(((WEIGHT[k] ?? 12) / totalWeight) * 100).toFixed(2)}%`;
+  const minWidth = Math.max(640, cols.length * 140);
 
   function cellClass(key: ColKey) {
     switch (key) {
@@ -166,25 +156,12 @@ function DataGrid({
     <div className="table-wrap">
       <table className="grid" style={{ minWidth }}>
         <colgroup>
-          <col style={{ width: 44 }} />
           {cols.map((c) => (
             <col key={c.key} style={{ width: pct(c.key) }} />
           ))}
         </colgroup>
         <thead>
           <tr className="colhead">
-            <th className="selcol">
-              <input
-                type="checkbox"
-                className="chk"
-                aria-label="Select all rows on this page"
-                checked={allChecked}
-                ref={(el) => {
-                  if (el) el.indeterminate = checkedCount > 0 && !allChecked;
-                }}
-                onChange={(e) => onToggleAll(ids, e.target.checked)}
-              />
-            </th>
             {cols.map((c) => (
               <th key={c.key} className={c.edit ? "edit" : undefined}>{c.label}</th>
             ))}
@@ -193,22 +170,13 @@ function DataGrid({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={cols.length + 1} className="empty">
+              <td colSpan={cols.length} className="empty">
                 No metrics match your filters.
               </td>
             </tr>
           ) : (
             rows.map((r) => (
-              <tr key={r.id} className={selected.has(r.id) ? "sel" : undefined}>
-                <td className="selcol">
-                  <input
-                    type="checkbox"
-                    className="chk"
-                    aria-label={`Select ${r.metric}`}
-                    checked={selected.has(r.id)}
-                    onChange={() => onToggle(r.id)}
-                  />
-                </td>
+              <tr key={r.id}>
                 {cols.map((c) => (
                   <td key={c.key} className={cellClass(c.key)} data-col={c.key} data-label={c.label}>
                     {renderCell(c.key, r)}
@@ -264,7 +232,6 @@ export default function MetricsTable({
   const [qInput, setQInput] = useState(q);
   const qTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [visible, setVisible] = useState<ColKey[]>([...COL_KEYS]);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
 
   // Column choice is remembered per project (chosen when the project is created,
   // and still editable from the columns button in the toolbar).
@@ -292,22 +259,6 @@ export default function MetricsTable({
     } catch {
       /* ignore */
     }
-  }
-
-  function toggleRow(id: number) {
-    setSelected((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-  }
-  function toggleAll(ids: number[], checked: boolean) {
-    setSelected((s) => {
-      const n = new Set(s);
-      ids.forEach((id) => (checked ? n.add(id) : n.delete(id)));
-      return n;
-    });
   }
 
   const cols = COLUMNS.filter((c) => visible.includes(c.key));
@@ -462,9 +413,6 @@ export default function MetricsTable({
           project={project}
           cols={cols}
           save={save}
-          selected={selected}
-          onToggle={toggleRow}
-          onToggleAll={toggleAll}
         />
 
         <Pagination
@@ -472,8 +420,8 @@ export default function MetricsTable({
           totalPages={totalPages}
           total={total}
           size={size}
-          selectedCount={selected.size}
-          onClearSelected={() => setSelected(new Set())}
+          selectedCount={0}
+          onClearSelected={() => {}}
           onPage={(p) => go({ page: p })}
           onSize={(s) => go({ size: s, page: 1 })}
         />
